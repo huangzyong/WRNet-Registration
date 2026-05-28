@@ -1,0 +1,81 @@
+// Gated Denoising Decoder
+digraph {
+	dpi=300 nodesep=0.5 rankdir=BT ranksep=0.6
+	node [fontname=Helvetica shape=rect style=filled]
+	subgraph cluster_encoder {
+		color=gray label="Frozen CLIP Encoder Features" style=dashed
+		F4 [label="F4
+(16x16, 2048c)" color="#1565C0" fillcolor="#E3F2FD"]
+		F3 [label="F3
+(32x32, 1024c)" color="#1565C0" fillcolor="#E3F2FD"]
+		F2 [label="F2
+(64x64, 512c)" color="#1565C0" fillcolor="#E3F2FD"]
+		F1 [label="F1
+(128x128, 256c)" color="#1565C0" fillcolor="#E3F2FD"]
+	}
+	Start [label="Start Conv" fillcolor="#FFF3E0" shape=box]
+	UP3 [label="Upsample
+(x2)" fillcolor="#F3E5F5" orientation=180 shape=trapezium]
+	Gate3 [label="Gated
+Attention" color="#FF6F00" fillcolor="#FFECB3" shape=diamond style=filled]
+	Cat3 [label=Concat fixedsize=true shape=circle width=0.6]
+	Dec3 [label="ResBlock
+(32x32)" color="#2E7D32" fillcolor="#E8F5E9"]
+	UP2 [label="Upsample
+(x2)" fillcolor="#F3E5F5" orientation=180 shape=trapezium]
+	Gate2 [label="Gated
+Attention" color="#FF6F00" fillcolor="#FFECB3" shape=diamond style=filled]
+	Cat2 [label=Concat fixedsize=true shape=circle width=0.6]
+	Dec2 [label="ResBlock
+(64x64)" color="#2E7D32" fillcolor="#E8F5E9"]
+	UP1 [label="Upsample
+(x2)" fillcolor="#F3E5F5" orientation=180 shape=trapezium]
+	Gate1 [label="Gated
+Attention" color="#FF6F00" fillcolor="#FFECB3" shape=diamond style=filled]
+	Cat1 [label=Concat fixedsize=true shape=circle width=0.6]
+	Dec1 [label="ResBlock
+(128x128)" color="#2E7D32" fillcolor="#E8F5E9"]
+	FinalUP [label="Final Upsample
+(x2)" fillcolor="#F3E5F5" orientation=180 shape=trapezium]
+	OutConv [label="Output Conv
+(3x3)" fillcolor="#FFF3E0"]
+	Output [label="Denoised Image
+(256x256)" fillcolor="#FAFAFA" shape=doubleoctagon]
+	F4 -> Start
+	Start -> UP3
+	UP3 -> Gate3 [label=g]
+	F3 -> Gate3 [label=x constraint=false style=dashed]
+	Gate3 -> Cat3
+	UP3 -> Cat3
+	Cat3 -> Dec3
+	Dec3 -> UP2
+	UP2 -> Gate2 [label=g]
+	F2 -> Gate2 [label=x constraint=false style=dashed]
+	Gate2 -> Cat2
+	UP2 -> Cat2
+	Cat2 -> Dec2
+	Dec2 -> UP1
+	UP1 -> Gate1 [label=g]
+	F1 -> Gate1 [label=x constraint=false style=dashed]
+	Gate1 -> Cat1
+	UP1 -> Cat1
+	Cat1 -> Dec1
+	Dec1 -> FinalUP
+	FinalUP -> OutConv
+	OutConv -> Output
+	{
+		rank=same
+		F3
+		Dec3
+	}
+	{
+		rank=same
+		F2
+		Dec2
+	}
+	{
+		rank=same
+		F1
+		Dec1
+	}
+}
